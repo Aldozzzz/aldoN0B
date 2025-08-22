@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ley ❤️</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #ffdee9, #b5fffc);
+      overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+    }
+
+    canvas {
+      display: block;
+      margin: auto;
+      background: #fff;
+      border: 3px solid #ff4e91;
+      border-radius: 20px;
+      margin-top: 20px;
+      z-index: 2;
+      position: relative;
+    }
+
+    h1 {
+      color: #ff4e91;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ff4e91; }
+      to { text-shadow: 0 0 20px #ffb6c1; }
+    }
+
+    #controles {
+      margin-top: 15px;
+    }
+
+    button {
+      padding: 15px 30px;
+      margin: 10px;
+      border: none;
+      border-radius: 15px;
+      background: #ff4e91;
+      color: white;
+      font-size: 1.2em;
+      cursor: pointer;
+    }
+
+    .mensaje {
+      opacity: 0;
+      margin-top: 20px;
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #ff2e71;
+      z-index: 3;
+      position: relative;
+      transition: opacity 2s ease-in;
+    }
+
+    .mostrar {
+      opacity: 1;
+    }
+
+    /* Animación de decoraciones flotantes */
+    .flotante {
+      position: absolute;
+      font-size: 24px;
+      animation: flotar 10s linear infinite;
+      opacity: 0.7;
+      z-index: 1;
+    }
+
+    @keyframes flotar {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>💖 Te quiero mucho Ley 💖</h1>
+  <canvas id="juego" width="400" height="500"></canvas>
+  
+  <div id="controles">
+    <button onclick="mover(-1)">⬅️</button>
+    <button onclick="mover(1)">➡️</button>
+  </div>
+  
+  <p id="msg1" class="mensaje">🌸 Leilany, eres una persona increíble 💕</p>
+  <p id="msg2" class="mensaje">✨ Tu sonrisa ilumina mis días 💖</p>
+  <p id="msg3" class="mensaje">🎀 Gracias por existir en mi vida 🌹</p>
+  <p id="msgFinal" class="mensaje">🎉 ¡Felicidades Leilany! Eres mi tesoro más especial ❤️🌸</p>
+
+  <!-- Música de fondo -->
+  <audio id="musica" autoplay loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const canvas = document.getElementById("juego");
+    const ctx = canvas.getContext("2d");
+
+    let jugador = { x: 170, y: 450, ancho: 60, alto: 30 };
+    let corazones = [];
+    let puntos = 0;
+
+    function dibujarJugador() {
+      ctx.fillStyle = "#ff4e91";
+      ctx.beginPath();
+      ctx.arc(jugador.x + jugador.ancho/2, jugador.y, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "20px Arial";
+      ctx.fillText("💖", jugador.x + 20, jugador.y + 10);
+    }
+
+    function crearCorazon() {
+      let x = Math.random() * (canvas.width - 30);
+      corazones.push({x: x, y: 0, ancho: 30, alto: 30});
+    }
+
+    function dibujarCorazones() {
+      ctx.font = "28px Arial";
+      corazones.forEach(c => {
+        ctx.fillText("💖", c.x, c.y);
+      });
+    }
+
+    function moverCorazones() {
+      corazones.forEach(c => c.y += 3);
+    }
+
+    function detectarColisiones() {
+      corazones.forEach((c, i) => {
+        if (
+          c.x < jugador.x + jugador.ancho &&
+          c.x + c.ancho > jugador.x &&
+          c.y < jugador.y + jugador.alto &&
+          c.y + c.alto > jugador.y
+        ) {
+          corazones.splice(i, 1);
+          puntos++;
+          mostrarMensajes();
+        }
+      });
+    }
+
+    function mostrarMensajes() {
+      if (puntos === 3) document.getElementById("msg1").classList.add("mostrar");
+      if (puntos === 6) document.getElementById("msg2").classList.add("mostrar");
+      if (puntos === 9) document.getElementById("msg3").classList.add("mostrar");
+      if (puntos === 12) document.getElementById("msgFinal").classList.add("mostrar");
+    }
+
+    function dibujarPuntos() {
+      ctx.fillStyle = "#ff2e71";
+      ctx.font = "18px Arial";
+      ctx.fillText("Puntos: " + puntos, 10, 20);
+    }
+
+    function mover(direccion) {
+      jugador.x += direccion * 30;
+      if (jugador.x < 0) jugador.x = 0;
+      if (jugador.x > canvas.width - jugador.ancho) jugador.x = canvas.width - jugador.ancho;
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      dibujarJugador();
+      dibujarCorazones();
+      moverCorazones();
+      detectarColisiones();
+      dibujarPuntos();
+      requestAnimationFrame(loop);
+    }
+
+    setInterval(crearCorazon, 1000);
+    loop();
+
+    // Controles en teclado también
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") mover(-1);
+      if (e.key === "ArrowRight") mover(1);
+    });
+
+    // Decoraciones flotantes
+    function crearDecoracion() {
+      const deco = document.createElement("div");
+      deco.className = "flotante";
+      deco.innerHTML = Math.random() > 0.5 ? "💖" : "🎀";
+      deco.style.left = Math.random() * window.innerWidth + "px";
+      deco.style.top = "-20px";
+      deco.style.fontSize = (Math.random() * 20 + 20) + "px";
+      document.body.appendChild(deco);
+
+      setTimeout(() => deco.remove(), 10000);
+    }
+
+    setInterval(crearDecoracion, 1000);
+  </script>
+</body>
+</html>
